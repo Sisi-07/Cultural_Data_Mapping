@@ -17,6 +17,7 @@ const createDotIcon = () =>
    STOP WORDS + HELPERS
 ======================= */
 const STOP_WORDS = new Set([
+<<<<<<< HEAD
   "a",
   "an",
   "the",
@@ -31,6 +32,9 @@ const STOP_WORDS = new Set([
   "by",
   "with",
   "from",
+=======
+  "a", "an", "the", "and", "or", "of", "in", "on", "at", "to", "for", "by", "with", "from",
+>>>>>>> 0b54dbd (final commit)
 ]);
 
 function cleanText(text = "") {
@@ -60,6 +64,7 @@ async function getImageUrl(partialUrl) {
 
   try {
     const response = await fetch(`${query}${partialUrl}`);
+<<<<<<< HEAD
 
     if (!response.ok) throw new Error("Network response was not ok");
 
@@ -67,6 +72,11 @@ async function getImageUrl(partialUrl) {
     const pages = data.query.pages;
 
     // Use Object.values to easily iterate through the dynamic ID keys
+=======
+    if (!response.ok) throw new Error("Network response was not ok");
+    const data = await response.json();
+    const pages = data.query.pages;
+>>>>>>> 0b54dbd (final commit)
     for (const page of Object.values(pages)) {
       if (page.original && page.original.source) {
         return page.original.source;
@@ -74,10 +84,15 @@ async function getImageUrl(partialUrl) {
     }
   } catch (error) {
     console.error("Error fetching image:", error);
+<<<<<<< HEAD
     console.log("Partial URL: " + partialUrl);
     return null;
   }
 
+=======
+    return null;
+  }
+>>>>>>> 0b54dbd (final commit)
   return null;
 }
 
@@ -91,7 +106,11 @@ async function fetchWikipedia(query) {
 
   try {
     const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+<<<<<<< HEAD
       query,
+=======
+      query
+>>>>>>> 0b54dbd (final commit)
     )}&format=json&origin=*`;
 
     const res = await fetch(url);
@@ -102,9 +121,14 @@ async function fetchWikipedia(query) {
 
     const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(result.title)}`;
     const wikiImg = await getImageUrl(result.title);
+<<<<<<< HEAD
     
     const wikiData = { url: wikiUrl, img: wikiImg };
 
+=======
+
+    const wikiData = { url: wikiUrl, img: wikiImg };
+>>>>>>> 0b54dbd (final commit)
     wikiCache.set(query, wikiData);
     return wikiData;
   } catch (err) {
@@ -113,6 +137,7 @@ async function fetchWikipedia(query) {
   }
 }
 
+<<<<<<< HEAD
 export default function MapView() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -120,6 +145,22 @@ export default function MapView() {
   const [search, setSearch] = useState("");
   const [year, setYear] = useState(2026);
 
+=======
+/* =======================
+   CLEAN UNKNOWN VALUES  ← YOUR FIX
+======================= */
+const clean = (val) => {
+  if (!val) return "";
+  const removed = val.replace(/Unknown/g, "").trim();
+  return removed.toLowerCase() === "unknown" ? "" : removed;
+};
+
+export default function MapView() {
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [year, setYear] = useState(2026);
+>>>>>>> 0b54dbd (final commit)
   const [wikiMap, setWikiMap] = useState({});
   const [loadingWiki, setLoadingWiki] = useState({});
 
@@ -130,7 +171,11 @@ export default function MapView() {
     const loadData = async () => {
       try {
         const res = await fetch(
+<<<<<<< HEAD
           "http://localhost:3000/data/historical_events_geocoded.csv",
+=======
+          "http://localhost:3000/data/historical_events_geocoded.csv"
+>>>>>>> 0b54dbd (final commit)
         );
         const csvText = await res.text();
 
@@ -147,6 +192,7 @@ export default function MapView() {
 
                 return {
                   id: item["Sl. No"] || index,
+<<<<<<< HEAD
                   title: item["Name of Incident"] || "Untitled Event",
                   year: parseInt(item.Year),
                   date: `${item.Date || ""} ${item.Month || ""} ${item.Year || ""}`,
@@ -157,6 +203,20 @@ export default function MapView() {
                   population: item["Affected Population"] || "",
                   responsible: item["Important Person/Group Responsible"] || "",
                   outcome: item.Outcome || "",
+=======
+                  title: clean(item["Name of Incident"]) || "Untitled Event",
+                  year: parseInt(item.Year),
+                  date: [item.Date, item.Month, item.Year]
+                    .filter(val => val && val.trim().toLowerCase() !== "unknown")
+                    .join(" "),
+                  country: clean(item.Country),
+                  type: clean(item["Type of Event"]),
+                  place: clean(item["Place Name"]),
+                  impact: clean(item.Impact),
+                  population: clean(item["Affected Population"]),
+                  responsible: clean(item["Important Person/Group Responsible"]),
+                  outcome: clean(item.Outcome),
+>>>>>>> 0b54dbd (final commit)
                   position: [lat, lon],
                 };
               })
@@ -186,11 +246,15 @@ export default function MapView() {
     const query = buildQuery({
       "Name of Incident": event.title,
       year: event.year,
+<<<<<<< HEAD
       // place: event.place, // does not work well with Founding of melbourne link
+=======
+>>>>>>> 0b54dbd (final commit)
     });
 
     const entry = await fetchWikipedia(query);
 
+<<<<<<< HEAD
     setWikiMap((prev) => ({
       ...prev,
       [event.id]: entry,
@@ -200,6 +264,10 @@ export default function MapView() {
       ...prev,
       [event.id]: false,
     }));
+=======
+    setWikiMap((prev) => ({ ...prev, [event.id]: entry }));
+    setLoadingWiki((prev) => ({ ...prev, [event.id]: false }));
+>>>>>>> 0b54dbd (final commit)
   };
 
   /* =======================
@@ -209,9 +277,13 @@ export default function MapView() {
     const matchesSearch = event.title
       .toLowerCase()
       .includes(search.toLowerCase());
+<<<<<<< HEAD
 
     const matchesYear = event.year && event.year <= year;
 
+=======
+    const matchesYear = event.year && event.year <= year;
+>>>>>>> 0b54dbd (final commit)
     return matchesSearch && matchesYear;
   });
 
@@ -294,6 +366,7 @@ export default function MapView() {
                 {wikiMap[event.id]?.img && (
                   <img src={wikiMap[event.id]?.img} width={"250px"} alt={event.title} />
                 )}
+<<<<<<< HEAD
                 <p>
                   <b>Date:</b> {event.date}
                 </p>
@@ -320,6 +393,16 @@ export default function MapView() {
                 <p>
                   <b>Outcome:</b> {event.outcome}
                 </p>
+=======
+                <p><b>Date:</b> {event.date}</p>
+                {event.country     && <p><b>Country:</b> {event.country}</p>}
+                {event.type        && <p><b>Type:</b> {event.type}</p>}
+                {event.place       && <p><b>Place:</b> {event.place}</p>}
+                {event.impact      && <p><b>Impact:</b> {event.impact}</p>}
+                {event.population  && <p><b>Affected:</b> {event.population}</p>}
+                {event.responsible && <p><b>Responsible:</b> {event.responsible}</p>}
+                {event.outcome     && <p><b>Outcome:</b> {event.outcome}</p>}
+>>>>>>> 0b54dbd (final commit)
               </div>
             </Popup>
           </Marker>
@@ -343,7 +426,10 @@ const styles = {
     borderRadius: "8px",
     boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
   },
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0b54dbd (final commit)
   input: {
     width: "250px",
     padding: "8px",
@@ -351,7 +437,10 @@ const styles = {
     outline: "none",
     fontSize: "14px",
   },
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0b54dbd (final commit)
   sliderBox: {
     position: "absolute",
     top: 70,
@@ -362,4 +451,8 @@ const styles = {
     borderRadius: "8px",
     boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
   },
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 0b54dbd (final commit)
