@@ -130,7 +130,7 @@ export default function MapView() {
     const loadData = async () => {
       try {
         const res = await fetch(
-          "http://localhost:3000/data/historical_events_geocoded.csv",
+          "/data/historical_events_geocoded.csv",
         );
         const csvText = await res.text();
 
