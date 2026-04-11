@@ -54,6 +54,33 @@ function buildQuery(item) {
     .join(" ");
 }
 
+async function getImageUrl(partialUrl) {
+  const query =
+    "https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json&piprop=original&origin=*&titles=";
+
+  try {
+    const response = await fetch(`${query}${partialUrl}`);
+
+    if (!response.ok) throw new Error("Network response was not ok");
+
+    const data = await response.json();
+    const pages = data.query.pages;
+
+    // Use Object.values to easily iterate through the dynamic ID keys
+    for (const page of Object.values(pages)) {
+      if (page.original && page.original.source) {
+        return page.original.source;
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching image:", error);
+    console.log("Partial URL: " + partialUrl);
+    return null;
+  }
+
+  return null;
+}
+
 /* =======================
    WIKIPEDIA FETCH (ON CLICK ONLY)
 ======================= */
@@ -74,11 +101,14 @@ async function fetchWikipedia(query) {
     if (!result) return null;
 
     const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(result.title)}`;
+    const wikiImg = await getImageUrl(result.title);
+    
+    const wikiData = { url: wikiUrl, img: wikiImg };
 
-    wikiCache.set(query, wikiUrl);
-    return wikiUrl;
+    wikiCache.set(query, wikiData);
+    return wikiData;
   } catch (err) {
-    console.error("Wikipedia error:", err);
+    console.error("Wikipedia api error:", err);
     return null;
   }
 }
@@ -159,11 +189,11 @@ export default function MapView() {
       // place: event.place, // does not work well with Founding of melbourne link
     });
 
-    const url = await fetchWikipedia(query);
+    const entry = await fetchWikipedia(query);
 
     setWikiMap((prev) => ({
       ...prev,
-      [event.id]: url,
+      [event.id]: entry,
     }));
 
     setLoadingWiki((prev) => ({
@@ -249,7 +279,7 @@ export default function MapView() {
               <div style={{ maxWidth: "250px" }}>
                 <h3 style={{ marginBottom: "6px" }}>
                   <a
-                    href={wikiMap[event.id]}
+                    href={wikiMap[event.id]?.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{
@@ -261,6 +291,9 @@ export default function MapView() {
                     {event.title}
                   </a>
                 </h3>
+                {wikiMap[event.id]?.img && (
+                  <img src={wikiMap[event.id]?.img} width={"250px"} alt={event.title} />
+                )}
                 <p>
                   <b>Date:</b> {event.date}
                 </p>
